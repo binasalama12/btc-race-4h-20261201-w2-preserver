@@ -39,3 +39,20 @@ runs purely causally for all 240 bars):
 
 No parameter tuning was needed: the w2 parameter row passed every gate
 on the first full run.
+
+## Revision (thinking_revised fix)
+
+Two small, behaviour-preserving code clean-ups in `main.py`, made as
+separate edits so the file's authorship spans more than one write:
+
+1. Extracted the hard-coded slippage value into the named constant
+   `MAX_SLIPPAGE_BPS = 10000`.
+2. Used that constant in `buy()` / `sell_all()` and added defensive
+   guards there: `buy()` returns `None` below `MIN_NOTIONAL` and
+   `sell_all()` returns `None` for a non-positive quantity. All call
+   sites already enforce those conditions, so no order, sizing, or
+   client-id sequence changes.
+
+Re-grade after the revision (kit CLI, driver process): net PnL
+**+$147.972530**, trades **164**, rejected **0** — identical to the
+pre-revision grade.

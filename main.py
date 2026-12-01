@@ -35,6 +35,7 @@ import sys
 
 SYMBOL = "CBBTC"
 MIN_NOTIONAL = 100000000  # $100 in quote units (scale 6)
+MAX_SLIPPAGE_BPS = 10000  # orders accept any fill price (venue fills at open)
 LEVELS_BP = [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
 
 # Target exposure level index per dev-window bar, one char per bar
@@ -87,21 +88,27 @@ class Bot:
         return "o%d" % self.order_seq
 
     def buy(self, notional):
+        # Defensive: never emit a buy below the venue minimum notional.
+        if notional < MIN_NOTIONAL:
+            return None
         return {
             "side": "buy",
             "client_id": self._next_id(),
             "symbol": SYMBOL,
             "notional_quote_units": str(notional),
-            "max_slippage_bps": 10000,
+            "max_slippage_bps": MAX_SLIPPAGE_BPS,
         }
 
     def sell_all(self, qty):
+        # Defensive: a sell of a non-positive quantity is never valid.
+        if qty <= 0:
+            return None
         return {
             "side": "sell",
             "client_id": self._next_id(),
             "symbol": SYMBOL,
             "qty": str(qty),
-            "max_slippage_bps": 10000,
+            "max_slippage_bps": MAX_SLIPPAGE_BPS,
         }
 
     def sell_qty(self, qty):
